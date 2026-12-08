@@ -3,7 +3,7 @@ function requestLogger(req, res, next) {
 
   res.on('finish', () => {
     const elapsed = Date.now() - startedAt;
-    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${elapsed}ms`);
+    console.log(`[${req.method}] [${req.originalUrl}] [${res.statusCode}] [${elapsed}ms]`);
   });
 
   next();

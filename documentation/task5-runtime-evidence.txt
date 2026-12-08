@@ -1,0 +1,19 @@
+Observed during local verification against MongoDB database medislot on 2026-12-08.
+
+Cache test client output:
+CACHE invalidation, updated data, and HIT verified: {"miss":"MISS","hit":"HIT","updatedAvailability":false}
+CACHE invalidation after restoring original availability verified: MISS true
+BOOKING returned HTTP 201 in 15.2ms (below the 2,000ms simulated reminder delay)
+TTL expiration verified: next GET /doctors returned MISS
+Passed: cache miss/hit, invalidation, availability restoration, TTL expiry, 201 booking before the reminder delay.
+
+Backend console output (actual lines from the running server):
+[REMINDER] start 2026-12-08T09:32:09.545Z MS179672232953999D1F7 for Dr. Mehta
+[POST] [/api/v1/appointments] [201] [13ms]
+[REMINDER] done 2026-12-08T09:32:11.552Z MS179672232953999D1F7
+
+The appointment created for this verification was removed afterward. Dr. Mehta's original availability (true) was restored.
+
+Listener catch-path check (isolated Node process with an invalid test payload):
+[REMINDER] error 2026-12-08T09:34:30.797Z Cannot read properties of null (reading 'appointmentNo')
+Listener process remains alive after the caught error

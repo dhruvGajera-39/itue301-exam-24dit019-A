@@ -109,3 +109,23 @@ Run `npm run dev` in `frontend` and sign in with each seeded account. Check:
 5. Capture a screenshot showing the Network log, the DoctorPanel chunk request, and the rendered route. Do not clear the log between the initial route and opening `/doctor`. Save the screenshot under `documentation/screenshots/`; no screenshot is included until captured in a browser.
 
 The recorded production builds are `documentation/build-before.txt` and `documentation/build-after.txt`. Their measured main assets are 335.33 kB before and 336.18 kB after; the after-build's separate lazy chunk is `DoctorPanel-BntP4Sh5.js` at 0.55 kB. Use the same uncompressed Vite output metric when repeating the comparison.
+
+## Cache HIT/MISS verification and Postman timing samples
+
+Use seeded test accounts only. In Postman, sign in with **POST** `http://localhost:5000/api/v1/auth/login` using the doctor credentials, then copy the JWT to **Authorization → Bearer Token**. Call **GET** `http://localhost:5000/api/v1/doctors` once to see a `MISS`, then immediately call it again to see a `HIT`. The `X-Cache` response header identifies each result.
+
+For three timing pairs, repeat this exact sequence:
+
+1. Send **PATCH** `http://localhost:5000/api/v1/doctors/<DOCTOR_OBJECT_ID>` with the doctor Bearer token and no body. This toggles availability and invalidates the cache.
+2. Immediately send **GET** `http://localhost:5000/api/v1/doctors`; confirm `X-Cache: MISS` and record Postman's **Time** value in milliseconds.
+3. Immediately send the same **GET** again; confirm `X-Cache: HIT` and record its **Time** value in milliseconds.
+4. Repeat steps 1–3 until there are three measured MISS/HIT pairs. The PATCHes toggle availability each time; after the third pair send PATCH once more to restore the original availability (record its initial value first). That final PATCH also clears the cache.
+5. Calculate each average as `(request 1 + request 2 + request 3) / 3` separately for MISS and HIT, then replace `PENDING MEASUREMENT` in the README table. Do not compare values from different machines or invent missing samples.
+
+For TTL expiry, issue a GET that returns `MISS`, wait at least 61 seconds without toggling availability or requesting the endpoint, then issue another GET and confirm `X-Cache: MISS`. A GET before expiry should return `HIT`.
+
+## Reminder event check
+
+With the backend terminal visible, sign in as a patient and submit a valid future-date booking through the frontend or **POST** `/appointments` with the patient Bearer token. Observe the backend output. It should show `[REMINDER] start` with an ISO timestamp, then `[POST] [/api/v1/appointments] [201] [<elapsed>ms]`, then `[REMINDER] done` roughly two seconds after start. The HTTP response should return before the simulated reminder finishes. The listener logs errors inside its own `try/catch`; no SMS service is called.
+
+No Postman measurements or browser screenshot are included until they are collected locally. The `documentation/screenshots` directory is provided for the Network evidence requested in the previous phase.
