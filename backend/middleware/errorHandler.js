@@ -2,7 +2,10 @@ function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
 
   if (error.code === 11000) {
-    return res.status(409).json({ success: false, message: 'An account with this email already exists' });
+    const message = error.keyPattern?.email
+      ? 'An account with this email already exists'
+      : 'A record with these details already exists';
+    return res.status(409).json({ success: false, message });
   }
 
   if (error.name === 'ValidationError' || error.name === 'CastError') {

@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const requestLogger = require('./middleware/requestLogger');
 const authRoutes = require('./routes/authRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -19,6 +20,7 @@ app.get('/', (req, res) => {
 });
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/doctors', doctorRoutes);
+app.use('/api/v1/appointments', appointmentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

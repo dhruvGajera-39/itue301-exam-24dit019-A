@@ -25,6 +25,8 @@
 .auth-switch { margin: 18px 0 0; color: #607679; font-size: .92rem; text-align: center; }
 .text-button { padding: 0; border: 0; background: transparent; color: #126d72; font: inherit; font-weight: 750; text-decoration: underline; cursor: pointer; }
 .appointment-list { display: grid; gap: 16px; }
+.appointment-filters { display: flex; gap: 16px; margin: 0 0 18px; }
+.appointment-filters .form-field { min-width: 190px; }
 .appointment-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding: 22px; border: 1px solid #dce8e7; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px #183d390a; }
 .appointment-card h2 { margin: 0 0 12px; color: #183f4a; font-size: 1.2rem; }
 .appointment-meta { display: flex; flex-wrap: wrap; gap: 9px 18px; color: #547073; font-size: .94rem; }
@@ -52,6 +54,7 @@
   .page-shell { padding: 32px 18px 52px; }
   .form-card, .empty-state, .doctor-placeholder { padding: 22px; }
   .appointment-card { grid-template-columns: 1fr; }
+  .appointment-filters { flex-direction: column; gap: 0; }
   .appointment-side { align-items: flex-start; flex-direction: row; }
 }
 

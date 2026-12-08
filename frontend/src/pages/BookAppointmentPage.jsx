@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import api from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import api, { authConfig } from '../services/api'
 
 const timeSlots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30']
 
@@ -12,6 +13,8 @@ function BookAppointmentPage() {
   const [timeSlot, setTimeSlot] = useState('')
   const [visitType, setVisitType] = useState('in-person')
   const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { token } = useAuth()
 
   useEffect(() => {
     let isCurrent = true
@@ -38,9 +41,20 @@ function BookAppointmentPage() {
       : selectedDoctor.consultationFee
     : null
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setMessage('Booking will be submitted when the appointment API is connected.')
+    setMessage('')
+    setIsSubmitting(true)
+    try {
+      const response = await api.post('/appointments', { doctorId, date, timeSlot, visitType }, authConfig(token))
+      setMessage(`Appointment booked successfully. Your appointment number is ${response.data.appointment.appointmentNo}.`)
+      setDate('')
+      setTimeSlot('')
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Could not book the appointment. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -56,7 +70,7 @@ function BookAppointmentPage() {
             <option value="">Select a doctor</option>
             {doctors.map((doctor) => (
               <option key={doctor._id} value={doctor._id} disabled={!doctor.isAvailable}>
-                {doctor.name} — {doctor.specialization}{doctor.isAvailable ? '' : ' (Unavailable)'}
+                {doctor.name} — {doctor.specialization} · ₹{doctor.consultationFee}{doctor.isAvailable ? '' : ' (Unavailable)'}
               </option>
             ))}
           </select>
@@ -80,7 +94,9 @@ function BookAppointmentPage() {
           </select>
         </label>
         <p className="fee-line" aria-live="polite">Payable fee: {payableFee === null ? '—' : `₹${payableFee}`}</p>
-        <button className="button-primary" type="submit" disabled={isLoadingDoctors || doctors.length === 0}>Continue to booking</button>
+        <button className="button-primary" type="submit" disabled={isLoadingDoctors || doctors.length === 0 || !selectedDoctor?.isAvailable || isSubmitting}>
+          {isSubmitting ? 'Booking…' : 'Continue to booking'}
+        </button>
         {message && <p className="form-message" role="status">{message}</p>}
       </form>
     </main>
