@@ -6,19 +6,21 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(null)
-  const role = user?.role ?? null
+  const [role, setRole] = useState(null)
 
   async function login(credentials) {
     const response = await api.post('/auth/login', credentials)
     const { token: newToken, user: loggedInUser } = response.data
     setToken(newToken)
     setUser(loggedInUser)
+    setRole(loggedInUser.role)
     return loggedInUser
   }
 
   function logout() {
     setUser(null)
     setToken(null)
+    setRole(null)
   }
 
   const value = useMemo(() => ({ user, token, role, login, logout }), [user, token, role])

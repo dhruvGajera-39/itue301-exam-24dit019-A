@@ -21,6 +21,9 @@
 .fee-line { margin: 2px 0 22px; padding: 14px 16px; border-radius: 9px; background: #eaf5f3; color: #175b5b; font-weight: 750; }
 .helper-text, .form-message { margin: 16px 0 0; color: #607679; font-size: .92rem; line-height: 1.5; }
 .form-message { color: #995323; }
+.form-success { color: #237448; }
+.auth-switch { margin: 18px 0 0; color: #607679; font-size: .92rem; text-align: center; }
+.text-button { padding: 0; border: 0; background: transparent; color: #126d72; font: inherit; font-weight: 750; text-decoration: underline; cursor: pointer; }
 .appointment-list { display: grid; gap: 16px; }
 .appointment-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding: 22px; border: 1px solid #dce8e7; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px #183d390a; }
 .appointment-card h2 { margin: 0 0 12px; color: #183f4a; font-size: 1.2rem; }

@@ -1,16 +1,44 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+const mongoose = require('mongoose');
+const requestLogger = require('./middleware/requestLogger');
+const authRoutes = require('./routes/authRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
+
+app.use(requestLogger);
 app.use(cors());
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.json({ message: 'MediSlot API is running' });
+  res.json({ success: true, message: 'MediSlot API is running' });
 });
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/doctors', doctorRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 const port = process.env.PORT || 5000;
-app.listen(port, () => {
-  console.log(`MediSlot API listening on port ${port}`);
+
+async function startServer() {
+  if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+    throw new Error('MONGO_URI and JWT_SECRET must be set in backend/.env');
+  }
+
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log(`Connected to MongoDB database: ${mongoose.connection.name}`);
+
+  app.listen(port, () => {
+    console.log(`MediSlot API listening on port ${port}`);
+  });
+}
+
+startServer().catch((error) => {
+  console.error(`Could not start MediSlot API: ${error.message}`);
+  process.exit(1);
 });
